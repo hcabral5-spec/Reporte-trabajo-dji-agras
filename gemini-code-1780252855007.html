@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orden de Trabajo y Reporte de Aplicación - DJI Agras</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos eliminados para permitir que el sistema operativo gestione los colores del calendario nativo */
+        
+        th.sortable {
+            cursor: pointer;
+            user-select: none;
+        }
+        th.sortable:hover {
+            background-color: #f3f4f6;
+            color: #1e3a8a;
+        }
+        @media print {
+            body { background-color: white !important; font-size: 9px !important; }
+            #form-registro, header button, .pt-4, th:last-child, td:last-child, .no-print, #barra-seleccionados, #buscador-tabla { display: none !important; }
+            header { background-color: #1e3a8a !important; color: white !important; padding: 14px !important; border-radius: 4px !important; }
+            .max-w-7xl { max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
+            table { width: 100% !important; border-collapse: collapse !important; }
+            th, td { padding: 5px !important; border: 1px solid #d1d5db !important; word-break: break-word !important; }
+            tr { page-break-inside: avoid !important; }
+            .badge-print { border: 1px solid #9ca3af !important; background: transparent !important; color: black !important; }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans min-h-screen">
+
+    <div class="max-w-7xl mx-auto p-4 sm:p-6">
+        <header class="bg-blue-900 text-white p-6 rounded-t-xl shadow-md flex justify-between items-center">
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold tracking-wide">ORDEN DE TRABAJO Y REPORTE TÉCNICO</h1>
+                <p class="text-xs text-blue-200 mt-1">Monitoreo de Pulverización y Dispersión de Precisión - DJI Agras</p>
+            </div>
+            <div class="text-right">
+                <span class="text-xs bg-blue-800 px-3 py-1 rounded-full text-blue-100 font-mono font-bold" id="serial-visual">SERIE: #0001</span>
+            </div>
+        </header>
+
+        <form id="form-registro" class="bg-white p-6 rounded-b-xl shadow-md space-y-6">
+            <input type="hidden" id="edit-index" value="-1">
+            
+            <div>
+                <h2 class="text-sm font-bold text-blue-900 uppercase tracking-wider border-b pb-2 mb-4">1. Temporalidad y Ubicación Geográfica</h2>
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-bold text-blue-900">Nro. Orden de Trabajo (Cliente)</label>
+                    <input type="text" id="orden-cliente" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 bg-yellow-50 border border-gray-400 focus:ring-blue-500 focus:border-blue-500 text-sm text-gray-900" placeholder="Ingrese el número de OT del cliente">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Fecha y Hora de INICIO Operativo</label>
+                        <input type="datetime-local" id="inicio" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 border text-sm font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Fecha y Hora de FINALIZACIÓN Operativo</label>
+                        <input type="datetime-local" id="fin" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 border text-sm font-medium">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Establecimiento / Estancia</label>
+                        <input type="text" id="establecimiento" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 bg-gray-50 border focus:ring-blue-500 focus:border-blue-500 text-sm text-gray-900" placeholder="Ej. Estancia El Chaco">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Departamento</label>
+                        <select id="departamento" required onchange="actualizarDistritos()" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 bg-gray-50 border focus:ring-blue-500 focus:border-blue-500 text-sm text-gray-900">
+                            <option value="">Seleccionar...</option>
+                            <option value="Boquerón">Boquerón</option>
+                            <option value="Alto Paraguay">Alto Paraguay</option>
+                            <option value="Presidente Hayes">Presidente Hayes</option>
+                            <option value="Concepción">Concepción</option>
+                            <option value="San Pedro">San Pedro</option>
+                            <option value="Cordillera">Cordillera</option>
+                            <option value="Guairá">Guairá</option>
+                            <option value="Caaguazú">Caaguazú</option>
+                            <option value="Caazapá">Caazapá</option>
+                            <option value="Itapúa">Itapúa</option>
+                            <option value="Misiones">Misiones</option>
+                            <option value="Paraguarí">Paraguarí</option>
+                            <option value="Alto Paraná">Alto Paraná</option>
+                            <option value="Central">Central</option>
+                            <option value="Ñeembucú">Ñeembucú</option>
+                            <option value="Amambay">Amambay</option>
+                            <option value="Canindeyú">Canindeyú</option>
+                            <option value="Capital">Capital (Asunción)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Distrito</label>
+                        <select id="distrito" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 bg-gray-50 border focus:ring-blue-500 focus:border-blue-500 text-sm text-gray-900">
+                            <option value="">Primero elija depto...</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Coordenadas (Lat, Lon)</label>
+                        <div class="relative rounded-md shadow-sm">
+                            <input type="text" id="coordenadas" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 bg-gray-50 border focus:ring-blue-500 focus:border-blue-500 text-sm text-gray-900" placeholder="-22.12345, -59.12345">
+                            <button type="button" onclick="obtenerGPS()" class="absolute right-2 top-2 bg-blue-600 text-white text-xs px-2 py-1.5 rounded hover:bg-blue-700 transition">GPS</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Estación del Año</label>
+                        <select id="estacion" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 bg-gray-50 border focus:ring-blue-500 focus:border-blue-500 text-sm text-gray-900">
+                            <option value="">Seleccionar...</option>
+                            <option value="Verano">Verano</option>
+                            <option value="Otoño">Otoño</option>
+                            <option value="Invierno">Invierno</option>
+                            <option value="Primavera">Primavera</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-sm font-bold text-blue-900 uppercase tracking-wider border-b pb-2 mb-4">2. Personal Técnico Responsable</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Piloto Operador</label>
+                        <input type="text" id="piloto" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 bg-gray-50 border focus:ring-blue-500 focus:border-blue-500 text-sm text-gray-900" placeholder="Nombre del piloto certificado">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Ayudante de Campo</label>
+                        <input type="text" id="ayudante" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 bg-gray-50 border focus:ring-blue-500 focus:border-blue-500 text-sm text-gray-900" placeholder="Mezclador / Soporte logístico">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Responsable / Fiscalizador Cliente</label>
+                        <input type="text" id="responsable-cliente" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 bg-gray-50 border focus:ring-blue-500 focus:border-blue-500 text-sm text-gray-900" placeholder="Encargado de dar conformidad">
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-sm font-bold text-blue-900 uppercase tracking-wider border-b pb-2 mb-4">3. Identificación del Lote y Cultivo</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Identificación del Lote (Nombre / Lote / ID)</label>
+                        <input type="text" id="identificacion-lote" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 bg-gray-50 border focus:ring-blue-500 focus:border-blue-500 text-sm text-gray-900" placeholder="Ej. Tablón Norte - Lote 12-A - ID 04">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Cultivo</label>
+                        <input type="text" id="cultivo" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 bg-gray-50 border focus:ring-blue-500 focus:border-blue-500 text-sm text-gray-900" placeholder="Ej. Soja, Maíz">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Variedad / Híbrido</label>
+                        <input type="text" id="variedad" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 bg-gray-50 border focus:ring-blue-500 focus:border-blue-500 text-sm text-gray-900" placeholder="Ej. Nidera 5909">
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="flex justify-between items-center border-b pb-2 mb-4">
+                    <h2 class="text-sm font-bold text-blue-900 uppercase tracking-wider">4. Dosificación e Insumos Solicitados</h2>
+                    <button type="button" onclick="agregarInsumo()" class="bg-blue-950 text-white text-xs px-3 py-1.5 rounded-md font-medium hover:bg-blue-900 transition flex items-center gap-1">
+                        + Añadir Insumo
+                    </button>
+                </div>
+                <div id="contenedor-insumos" class="space-y-3"></div>
+            </div>
+
+            <div>
+                <h2 class="text-sm font-bold text-blue-900 uppercase tracking-wider border-b pb-2 mb-4">5. Datos Métricos de Trabajo</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Superficie Total (Ha)</label>
+                            <input type="number" step="0.01" id="superficie" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 bg-gray-50 border focus:ring-blue-500 focus:border-blue-500 text-sm text-gray-900" placeholder="Ej. 67.20">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Horas Trabajadas</label>
+                            <input type="number" step="0.1" id="horas-reales" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 bg-gray-50 border focus:ring-blue-500 focus:border-blue-500 text-sm text-gray-900" placeholder="Ej. 4.5">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">¿Trabajo Culminado con Éxito?</label>
+                        <select id="estado-trabajo" required onchange="evaluarEstadoTrabajo()" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 bg-gray-50 border focus:ring-blue-500 focus:border-blue-500 text-sm font-semibold text-gray-900">
+                            <option value="SÍ" class="text-green-600 font-bold">SÍ - Finalizado Conforme</option>
+                            <option value="NO" class="text-red-600 font-bold">NO - Interrumpido / Incompleto</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="bloque-motivo" class="hidden bg-red-50 border border-red-200 p-4 rounded-lg space-y-2">
+                    <label class="block text-sm font-semibold text-red-900">Motivo del Paro u Observación Crítica:</label>
+                    <input type="text" id="motivo-no-terminado" class="block w-full rounded-md border-gray-300 shadow-sm p-2.5 bg-white border focus:ring-red-500 focus:border-red-500 text-sm text-gray-900" placeholder="Ej. Viento superior al umbral operativo">
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-sm font-bold text-blue-900 uppercase tracking-wider border-b pb-2 mb-4">6. Condiciones Climáticas (Valores Promedio)</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-3">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-600">Temperatura Promedio (°C)</label>
+                        <input type="number" step="0.1" id="clima-temp-prom" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 bg-gray-50 border text-sm text-gray-900" placeholder="Ej. 28.5">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-600">Humedad Promedio (%)</label>
+                        <input type="number" id="clima-hum-prom" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 bg-gray-50 border text-sm text-gray-900" placeholder="Ej. 58">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-600">Velocidad Promedio Viento (km/h)</label>
+                        <input type="number" step="0.1" id="clima-viento-vel" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 bg-gray-50 border text-sm text-gray-900" placeholder="Ej. 8.5">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-600">Dirección del Viento Dominante</label>
+                        <select id="clima-viento-dir" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 bg-gray-50 border text-sm text-gray-900">
+                            <option value="N">Norte (N)</option>
+                            <option value="S">Sur (S)</option>
+                            <option value="E">Este (E)</option>
+                            <option value="O">Oeste (O)</option>
+                            <option value="NE">Noreste (NE)</option>
+                            <option value="NO">Noroeste (NO)</option>
+                            <option value="SE">Sureste (SE)</option>
+                            <option value="SO">Suroeste (SO)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-600">Inversión Térmica</label>
+                        <select id="clima-inversion" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 bg-gray-50 border text-sm text-gray-900">
+                            <option value="No detectada">No detectada (Óptimo)</option>
+                            <option value="Riesgo Bajo">Riesgo Mínimo</option>
+                            <option value="Riesgo Alto">Riesgo Alto (Suspensión)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-sm font-bold text-blue-900 uppercase tracking-wider border-b pb-2 mb-4">7. Bitácora de Campo</h2>
+                <div>
+                    <textarea id="observaciones" rows="2" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 bg-gray-50 border focus:ring-blue-500 focus:border-blue-500 text-sm text-gray-900" placeholder="Configuración de gotas, obstáculos detectados..."></textarea>
+                </div>
+            </div>
+
+            <div class="pt-4 flex flex-col sm:flex-row gap-3">
+                <button type="submit" id="btn-guardar" class="w-full bg-blue-950 text-white p-3 rounded-lg font-semibold hover:bg-blue-900 transition shadow">Guardar Reporte</button>
+                <button type="button" id="btn-cancelar-edicion" onclick="cancelarEdicion()" class="w-full bg-orange-600 text-white p-3 rounded-lg font-semibold hover:bg-orange-700 transition shadow hidden">Cancelar Edición</button>
+                <button type="button" onclick="exportarHistorial()" class="w-full bg-emerald-600 text-white p-3 rounded-lg font-semibold hover:bg-emerald-700 transition shadow">Descargar CSV Completo</button>
+                <button type="button" onclick="imprimirPDF()" class="w-full bg-slate-700 text-white p-3 rounded-lg font-semibold hover:bg-slate-800 transition shadow">Imprimir Planilla Cliente</button>
+            </div>
+        </form>
+
+        <div class="mt-8" id="bloque-tabla">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 no-print">
+                <h2 class="text-lg font-bold text-gray-800">Planilla y Registro Integral de Aplicaciones</h2>
+                <div class="w-full sm:w-72">
+                    <input type="text" id="buscador-tabla" onkeyup="filtrarTabla()" class="w-full rounded-lg border-gray-300 shadow-sm p-2 bg-white border focus:ring-blue-500 focus:border-blue-500 text-sm text-gray-900" placeholder="🔍 Buscar por cualquier término...">
+                </div>
+            </div>
+
+            <div id="barra-seleccionados" class="hidden no-print bg-blue-50 border border-blue-200 p-3 rounded-lg mb-3 flex justify-between items-center text-sm">
+                <div class="text-blue-900 font-medium"><span id="contador-seleccionados">0</span> registros marcados</div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="enviarSeleccionadosWhatsApp()" class="bg-green-600 text-white text-xs px-3 py-1.5 rounded hover:bg-green-700 transition font-medium">Enviar Lote Seguro (WhatsApp)</button>
+                    <button type="button" onclick="exportarSeleccionadosCSV()" class="bg-blue-950 text-white text-xs px-3 py-1.5 rounded hover:bg-blue-900 transition font-medium">Exportar Selección</button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200 text-[11px] text-left" id="tabla-registros">
+                    <thead class="bg-blue-950 text-white uppercase font-bold text-[10px] tracking-wider">
+                        <tr>
+                            <th class="p-3 text-center no-print w-10">
+                                <input type="checkbox" id="select-all-master" onclick="alternarTodosCheckboxes(this)" class="rounded text-blue-600 focus:ring-blue-500 h-4 w-4">
+                            </th>
+                            <th class="p-3 sortable" onclick="ordenarColumna('serial')">Serie / Estación</th>
+                            <th class="p-3">Tiempos Operativos</th>
+                            <th class="p-3 sortable" onclick="ordenarColumna('establecimiento')">Ubicación Geográfica</th>
+                            <th class="p-3">Personal Responsable</th>
+                            <th class="p-3 sortable" onclick="ordenarColumna('identificacionLote')">Identificación de Parcela</th>
+                            <th class="p-3">Mezcla de Insumos / Caldo</th>
+                            <th class="p-3">Clima Promedio</th>
+                            <th class="p-3 sortable" onclick="ordenarColumna('superficie')">Métricas de Trabajo</th>
+                            <th class="p-3">Notas de Bitácora</th>
+                            <th class="p-3 text-center no-print">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-cuerpo" class="divide-y divide-gray-200 text-gray-700 font-medium"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const distritosPorDepartamento = {
+            "Boquerón": ["Mariscal Estigarribia", "Filadelfia", "Loma Plata", "Doctor Pedro P. Peña", "General Eugenio A. Garay"],
+            "Alto Paraguay": ["Fuerte Olimpo", "Bahía Negra", "Capitán Carmelo Peralta", "Puerto Casado"],
+            "Presidente Hayes": ["Villa Hayes", "Benjamín Aceval", "José Falcón", "Nanawa", "Puerto Pinasco", "Teniente Irala Fernández", "Teniente Esteban Martínez", "General José María Bruguez", "Campo Aceval"],
+            "Concepción": ["Concepción", "Belén", "Horqueta", "Loreto", "San Carlos del Apa", "San Lázaro", "Yby Yaú", "Azotey", "Sargento José Félix López", "San Alfredo", "Paso Barreto", "Arroyito"],
+            "San Pedro": ["San Pedro del Ycuamandiyú", "Antequera", "Choré", "General Elizardo Aquino", "General Isidoro Resquín", "Guayaibí", "Lima", "Nueva Germania", "San Estanislao", "San Pablo", "Tacuatí", "Unión", "25 de Diciembre", "Villa del Rosario", "Yataity del Norte", "Yrybucuá", "Liberación", "Santa Rosa del Aguaray", "San Vicente Pancholo", "Yvy Pytá"],
+            "Cordillera": ["Caacupé", "Altos", "Arroyos y Esteros", "Atyrá", "Caraguatay", "Emboscada", "Eusebio Ayala", "Isla Pucú", "Itacurubí de la Cordillera", "Juan de Mena", "Loma Grande", "Mompox", "Nueva Colombia", "Piribebuy", "Primero de Marzo", "San Bernardino", "Santa Elena", "Tobatí", "Valenzuela", "San José de los Arroyos"],
+            "Guairá": ["Villarrica", "Borja", "Capitán Mauricio José Troche", "Coronel Martínez", "Doctor Botrell", "Félix Pérez Cardozo", "General Eugenio A. Garay", "Colonia Independencia", "Itapé", "Iturbe", "José Fassardi", "Natalicio Talavera", "Ñumí", "Paso Yobái", "San Salvador", "Yataity del Guairá", "Tebicuary"],
+            "Caaguazú": ["Coronel Oviedo", "Caaguazú", "Carayaó", "Doctor Cecilio Báez", "Doctor J. Eulogio Estigarribia", "Doctor Juan Manuel Frutos", "José Domingo Ocampos", "La Pastora", "Mariscal Francisco Solano López", "Nueva Londres", "Nueva Toledo", "Olimpo", "R.I. 3 Corrales", "Raúl Arsenio Oviedo", "Repatriación", "San Joaquín", "San José de los Arroyos", "Santa Rosa del Mbutuy", "Simón Bolívar", "Tres de Febrero", "Vaquería", "Yhú", "Tembiaporá", "San José Obrero"],
+            "Caazapá": ["Caazapá", "Abaí", "Buena Vista", "Doctor Moisés S. Bertoni", "General Higinio Morínigo", "Maciel", "San Juan Nepomuceno", "Tavaí", "Yegros", "Yuty", "3 de Mayo"],
+            "Itapúa": ["Encarnación", "Alto Verá", "Bella Vista", "Cambyretá", "Capitán Meza", "Capitán Miranda", "Carlos Antonio López", "Carmen del Paraná", "Coronel Bogado", "Edelira", "Fram", "General Artigas", "General Delgado", "Hohenau", "Itapúa Poty", "Jesús", "José Leandro Oviedo", "La Paz", "Mayor Julio D. Otaño", "Natalio", "Nueva Alborada", "Obligado", "Pirapó", "San Cosme y Damián", "San Juan del Paraná", "San Pedro del Paraná", "San Rafael del Paraná", "Tomás Romero Pereira", "Trinidad", "Yatytay"],
+            "Misiones": ["San Juan Bautista", "Ayolas", "San Ignacio", "San Miguel", "San Patricio", "Santa María", "Santa Rosa", "Santiago", "Villa Florida", "Yabebyry"],
+            "Paraguarí": ["Paraguarí", "Acahay", "Caapucú", "Caballero", "Carapeguá", "Escobar", "Gral. Bernardino Caballero", "Mbuyapey", "Pirayú", "Quiindy", "Ybycuí", "Ybytimí", "Yaguarón", "Sapucai", "San Roque González", "Tebicuary-mí"],
+            "Alto Paraná": ["Ciudad del Este", "Presidente Franco", "Hernandarias", "Minga Guazú", "Los Cedrales", "Mbaracayú", "San Alberto", "Itakyry", "Doctor Juan León Mallorquín", "Yguazú", "Naranjal", "Santa Rita", "Santa Rosa del Monday", "Iruña", "Minga Porá", "San Cristóbal", "Santa Fe del Paraná", "Tavapy", "Doctor Raúl Peña"],
+            "Central": ["Areguá", "Capiatá", "Fernando de la Mora", "Guarambaré", "Itá", "Itauguá", "Lambaré", "Limpio", "Luque", "Mariano Roque Alonso", "Ñemby", "San Antonio", "San Lorenzo", "Villa Elisa", "Villeta", "Ypacaraí", "Ypané", "J. Augusto Saldívar"],
+            "Ñeembucú": ["Pilar", "Alberdi", "Cerrito", "Desmochados", "General José Eduvigis Díaz", "Guazú Cuá", "Humaitá", "Isla Umbú", "Laureles", "Mayor José J. Martínez", "Paso de Patria", "San Juan Bautista del Ñeembucú", "Tacuaras", "Villa Franca", "Villa Oliva", "Villalbín"],
+            "Amambay": ["Pedro Juan Caballero", "Bella Vista", "Capitán Bado", "Zanja Pytá", "Karapaí"],
+            "Canindeyú": ["Salto del Guairá", "Curuguaty", "Villa Ygatimí", "Itanará", "Ypejhú", "Corpus Christi", "General Francisco Caballero Álvarez", "Yasy Cañy", "La Paloma del Espíritu Santo", "Katueté", "Nueva Esperanza", "Ybyrarovana", "Maracaná"],
+            "Capital": ["Asunción"]
+        };
+
+        const mesesLetras = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+        let datosTrabajos = JSON.parse(localStorage.getItem('historial_agras')) || [];
+        let siguienteSerial = parseInt(localStorage.getItem('siguiente_serial')) || 1;
+        let direccionesOrden = { serial: true, establecimiento: true, identificacionLote: true, superficie: true };
+
+        function formatearFechaTexto(stringFecha) {
+            if (!stringFecha) return "N/A";
+            const stringLimpio = stringFecha.includes('T') ? stringFecha : stringFecha.replace(' ', 'T');
+            const d = new Date(stringLimpio);
+            if (isNaN(d.getTime())) return stringFecha;
+            
+            const dia = d.getDate();
+            const mes = mesesLetras[d.getMonth()];
+            const anio = d.getFullYear();
+            const hora = String(d.getHours()).padStart(2, '0');
+            const min = String(d.getMinutes()).padStart(2, '0');
+            
+            return `${dia} de ${mes} de ${anio} - ${hora}:${min} hs`;
+        }
+
+        function actualizarDistritos() {
+            const depto = document.getElementById('departamento').value;
+            const selectDistrito = document.getElementById('distrito');
+            selectDistrito.innerHTML = '';
+            if (!depto) {
+                selectDistrito.innerHTML = '<option value="">Primero elija depto...</option>';
+                return;
+            }
+            (distritosPorDepartamento[depto] || []).forEach(d => {
+                const opt = document.createElement('option');
+                opt.value = d; opt.innerText = d; selectDistrito.appendChild(opt);
+            });
+        }
+
+        function actualizarSerialVisual() {
+            const idx = parseInt(document.getElementById('edit-index').value);
+            document.getElementById('serial-visual').innerText = idx > -1 ? `EDITANDO: ${datosTrabajos[idx].serial}` : `SERIE: #` + String(siguienteSerial).padStart(4, '0');
+        }
+
+        function evaluarEstadoTrabajo() {
+            const estado = document.getElementById('estado-trabajo').value;
+            const bloque = document.getElementById('bloque-motivo');
+            const inp = document.getElementById('motivo-no-terminado');
+            if (estado === "NO") {
+                bloque.classList.remove('hidden'); inp.setAttribute('required', 'true');
+            } else {
+                bloque.classList.add('hidden'); inp.removeAttribute('required'); inp.value = "";
+            }
+        }
+
+        function manejarTipoInsumo(selectElement) {
+            const fila = selectElement.closest('.fila-insumo');
+            const contenedor = fila.querySelector('.contenedor-especificar');
+            const input = fila.querySelector('.especificar-insumo');
+            if (selectElement.value === "Otro") {
+                contenedor.classList.remove('hidden'); input.setAttribute('required', 'true');
+            } else {
+                contenedor.classList.add('hidden'); input.removeAttribute('required'); input.value = "";
+            }
+        }
+
+        function agregarInsumo() {
+            const contenedor = document.getElementById('contenedor-insumos');
+            const nuevaFila = document.createElement('div');
+            nuevaFila.className = "fila-insumo grid grid-cols-1 sm:grid-cols-5 gap-3 bg-gray-50 p-3 rounded-lg border border-gray-200 relative mt-2";
+            nuevaFila.innerHTML = `
+                <div>
+                    <label class="block text-xs font-medium text-gray-550">Categoría</label>
+                    <select class="tipo-insumo mt-1 block w-full rounded-md border-gray-300 shadow-sm p-1.5 bg-white border text-xs text-gray-900" required onchange="manejarTipoInsumo(this)">
+                        <option value="Herbicida">Herbicida</option>
+                        <option value="Insecticida">Insecticida</option>
+                        <option value="Fungicida">Fungicida</option>
+                        <option value="Coadyuvante">Coadyuvante</option>
+                        <option value="Nematicida">Nematicida</option>
+                        <option value="Semilla">Semilla</option>
+                        <option value="Fertilizante Granulado">Fertilizante</option>
+                        <option value="Otro">Otro</option>
+                    </select>
+                    <div class="contenedor-especificar hidden mt-1">
+                        <input type="text" class="especificar-insumo block w-full rounded-md border-red-300 shadow-sm p-1 bg-white border text-[11px] text-gray-900" placeholder="¿Cuál?">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-550">Formulación</label>
+                    <select class="formulacion-insumo mt-1 block w-full rounded-md border-gray-300 shadow-sm p-1.5 bg-white border text-xs text-gray-900" required>
+                        <option value="SL">SL - Concentrado Soluble</option>
+                        <option value="EC">EC - Concentrado Emulsionable</option>
+                        <option value="SC">SC - Suspensión Concentrada</option>
+                        <option value="WG">WG - Gránulos Dispersables</option>
+                        <option value="WP">WP - Polvo Mojable</option>
+                        <option value="OD">OD - Dispersión en Aceite</option>
+                        <option value="N/A">N/A - No Aplica</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-550">Nombre Comercial</label>
+                    <input type="text" class="nombre-insumo mt-1 block w-full rounded-md border-gray-300 shadow-sm p-1.5 bg-white border text-xs text-gray-900" placeholder="Ej. Panzer Gold" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-550">Ingrediente Activo</label>
+                    <input type="text" class="activo-insumo mt-1 block w-full rounded-md border-gray-300 shadow-sm p-1.5 bg-white border text-xs text-gray-900" placeholder="Ej. Glifosato" required>
+                </div>
+                <div class="pr-5">
+                    <label class="block text-xs font-medium text-gray-550">Dosis / Ha</label>
+                    <input type="text" class="dosis-insumo mt-1 block w-full rounded-md border-gray-300 shadow-sm p-1.5 bg-white border text-xs text-gray-900" placeholder="Ej. 1.5 L" required>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="absolute right-1 top-1 text-gray-400 hover:text-red-500 font-bold text-base leading-none">×</button>
+            `;
+            contenedor.appendChild(nuevaFila);
+            return nuevaFila;
+        }
+
+        function obtenerGPS() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(p => {
+                    document.getElementById('coordenadas').value = `${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`;
+                }, () => alert("GPS indisponible."));
+            }
+        }
+
+        document.getElementById('form-registro').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const editIndex = parseInt(document.getElementById('edit-index').value);
+            let listaInsumos = [];
+            
+            document.querySelectorAll('.fila-insumo').forEach((fila) => {
+                let tipo = fila.querySelector('.tipo-insumo').value;
+                if (tipo === "Otro") {
+                    const espec = fila.querySelector('.especificar-insumo').value;
+                    tipo = espec ? `Otro (${espec})` : "Otro";
+                }
+                listaInsumos.push(`${tipo} [${fila.querySelector('.formulacion-insumo').value}]: ${fila.querySelector('.nombre-insumo').value} (${fila.querySelector('.activo-insumo').value}) - ${fila.querySelector('.dosis-insumo').value}`);
+            });
+
+            const estado = document.getElementById('estado-trabajo').value;
+            
+            const payload = {
+                ordenCliente: document.getElementById('orden-cliente').value,
+                estacion: document.getElementById('estacion').value,
+                establecimiento: document.getElementById('establecimiento').value,
+                departamento: document.getElementById('departamento').value,
+                distrito: document.getElementById('distrito').value,
+                coordenadas: document.getElementById('coordenadas').value,
+                piloto: document.getElementById('piloto').value,
+                ayudante: document.getElementById('ayudante').value,
+                responsableCliente: document.getElementById('responsable-cliente').value,
+                identificacionLote: document.getElementById('identificacion-lote').value,
+                cultivo: document.getElementById('cultivo').value,
+                variedad: document.getElementById('variedad').value,
+                insumos: listaInsumos.join(' | '),
+                superficie: parseFloat(document.getElementById('superficie').value),
+                horasReales: parseFloat(document.getElementById('horas-reales').value),
+                exito: estado,
+                motivoFalla: estado === "NO" ? document.getElementById('motivo-no-terminado').value : "N/A",
+                inicio: document.getElementById('inicio').value.replace('T', ' '),
+                fin: document.getElementById('fin').value.replace('T', ' '),
+                tProm: document.getElementById('clima-temp-prom').value,
+                hProm: document.getElementById('clima-hum-prom').value,
+                vVel: document.getElementById('clima-viento-vel').value,
+                vDir: document.getElementById('clima-viento-dir').value,
+                inversion: document.getElementById('clima-inversion').value,
+                observaciones: document.getElementById('observaciones').value || "Sin notas adicionales."
+            };
+
+            if (editIndex > -1) {
+                payload.serial = datosTrabajos[editIndex].serial;
+                datosTrabajos[editIndex] = payload;
+            } else {
+                payload.serial = `AG-` + String(siguienteSerial).padStart(4, '0');
+                datosTrabajos.push(payload);
+                siguienteSerial++;
+                localStorage.setItem('siguiente_serial', siguienteSerial);
+            }
+
+            localStorage.setItem('historial_agras', JSON.stringify(datosTrabajos));
+            limpiarFormularioCompleto();
+            actualizarSerialVisual();
+            renderizarTabla();
+        });
+
+        function limpiarFormularioCompleto() {
+            document.getElementById('form-registro').reset();
+            document.getElementById('distrito').innerHTML = '<option value="">Primero elija depto...</option>';
+            document.getElementById('bloque-motivo').classList.add('hidden');
+            document.getElementById('edit-index').value = "-1";
+            document.getElementById('btn-guardar').innerText = "Guardar Reporte";
+            document.getElementById('btn-cancelar-edicion').classList.add('hidden');
+            document.getElementById('select-all-master').checked = false;
+            document.getElementById('contenedor-insumos').innerHTML = '';
+            agregarInsumo();
+            actualizarBarraSeleccionados();
+        }
+
+        function cancelarEdicion() { limpiarFormularioCompleto(); actualizarSerialVisual(); }
+
+        function editarRegistro(index) {
+            const t = datosTrabajos[index];
+            document.getElementById('edit-index').value = index;
+            document.getElementById('btn-guardar').innerText = `Actualizar Orden (${t.serial})`;
+            document.getElementById('btn-cancelar-edicion').classList.remove('hidden');
+
+            document.getElementById('orden-cliente').value = t.ordenCliente || "";
+            document.getElementById('estacion').value = t.estacion;
+            document.getElementById('establecimiento').value = t.establecimiento;
+            document.getElementById('departamento').value = t.departamento;
+            actualizarDistritos();
+            document.getElementById('distrito').value = t.distrito;
+            document.getElementById('coordenadas').value = t.coordenadas;
+            document.getElementById('piloto').value = t.piloto;
+            document.getElementById('ayudante').value = t.ayudante;
+            document.getElementById('responsable-cliente').value = t.responsableCliente;
+            document.getElementById('identificacion-lote').value = t.identificacionLote || "";
+            document.getElementById('cultivo').value = t.cultivo;
+            document.getElementById('variedad').value = t.variedad;
+            document.getElementById('superficie').value = t.superficie;
+            document.getElementById('horas-reales').value = t.horasReales;
+            document.getElementById('estado-trabajo').value = t.exito;
+            
+            evaluarEstadoTrabajo();
+            if (t.exito === "NO") document.getElementById('motivo-no-terminado').value = t.motivoFalla;
+
+            document.getElementById('inicio').value = t.inicio.replace(' ', 'T');
+            document.getElementById('fin').value = t.fin.replace(' ', 'T');
+            
+            document.getElementById('clima-temp-prom').value = t.tProm || "";
+            document.getElementById('clima-hum-prom').value = t.hProm || "";
+            document.getElementById('clima-viento-vel').value = t.vVel || "";
+            document.getElementById('clima-viento-dir').value = t.vDir || "N";
+            document.getElementById('clima-inversion').value = t.inversion || "No detectada";
+
+            document.getElementById('observaciones').value = t.observaciones === "Sin notas adicionales." ? "" : t.observaciones;
+
+            const contenedor = document.getElementById('contenedor-insumos');
+            contenedor.innerHTML = '';
+            
+            (t.insumos || "").split(' | ').forEach(insumoStr => {
+                if(!insumoStr.trim()) return;
+                let cat = "Herbicida", form = "SL", nom = "", act = "", dos = "";
+                try {
+                    let limpio = insumoStr.replace(/^\d+\.\s*/, '');
+                    const pB = limpio.split(']: ');
+                    const subI = pB[0].split(' [');
+                    cat = subI[0] || "Herbicida";
+                    form = subI[1] || "SL";
+                    
+                    const idxP1 = pB[1].indexOf(' (');
+                    const idxP2 = pB[1].indexOf(') - ');
+                    if(idxP1 > -1 && idxP2 > -1){
+                        nom = pB[1].substring(0, idxP1).trim();
+                        act = pB[1].substring(idxP1 + 2, idxP2).trim();
+                        dos = pB[1].substring(idxP2 + 4).trim();
+                    } else { nom = pB[1]; }
+                } catch(e) { nom = insumoStr; }
+
+                const fNode = agregarInsumo();
+                const sel = fNode.querySelector('.tipo-insumo');
+                if(cat.startsWith("Otro")) {
+                    sel.value = "Otro"; manejarTipoInsumo(sel);
+                    fNode.querySelector('.especificar-insumo').value = cat.replace("Otro (", "").replace(")", "");
+                } else { sel.value = cat; }
+                
+                fNode.querySelector('.formulacion-insumo').value = form;
+                fNode.querySelector('.nombre-insumo').value = nom;
+                fNode.querySelector('.activo-insumo').value = act;
+                fNode.querySelector('.dosis-insumo').value = dos;
+            });
+
+            actualizarSerialVisual();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function ordenarColumna(prop) {
+            direccionesOrden[prop] = !direccionesOrden[prop];
+            const asc = direccionesOrden[prop];
+            datosTrabajos.sort((a, b) => typeof a[prop] === 'string' ? (asc ? a[prop].localeCompare(b[prop]) : b[prop].localeCompare(a[prop])) : (asc ? a[prop] - b[prop] : b[prop] - a[prop]));
+            renderizarTabla();
+        }
+
+        function filtrarTabla() {
+            const q = document.getElementById('buscador-tabla').value.toLowerCase();
+            document.querySelectorAll('#tabla-cuerpo tr').forEach(r => {
+                if (r.innerText.toLowerCase().includes(q)) { r.classList.remove('hidden'); } 
+                else { r.classList.add('hidden'); const c = r.querySelector('.row-checkbox'); if(c) c.checked = false; }
+            });
+            actualizarBarraSeleccionados();
+        }
+
+        function alternarTodosCheckboxes(master) {
+            document.querySelectorAll('#tabla-cuerpo tr:not(.hidden) .row-checkbox').forEach(c => c.checked = master.checked);
+            actualizarBarraSeleccionados();
+        }
+
+        function actualizarBarraSeleccionados() {
+            const n = document.querySelectorAll('.row-checkbox:checked').length;
+            const b = document.getElementById('barra-seleccionados');
+            document.getElementById('contador-seleccionados').innerText = n;
+            if (n > 0) b.classList.remove('hidden'); else b.classList.add('hidden');
+        }
+
+        function obtenerInsumosNumeradosTexto(insumosRaw) {
+            if (!insumosRaw) return "Sin datos de insumos.";
+            return insumosRaw.split(' | ')
+                .map((p, i) => `${i + 1}. ${p}`)
+                .join('\n');
+        }
+
+        function enviarSeleccionadosWhatsApp() {
+            const checked = document.querySelectorAll('.row-checkbox:checked');
+            if (checked.length === 0) return;
+
+            let stringCompleto = "*REPORTES SELECCIONADOS - DJI AGRAS*\n\n";
+            checked.forEach(chk => {
+                const t = datosTrabajos[parseInt(chk.getAttribute('data-index'))];
+                stringCompleto += `*Orden Cliente:* ${t.ordenCliente || 'N/A'}\n`;
+                stringCompleto += `*Serie:* ${t.serial} (${t.estacion})\n`;
+                stringCompleto += `⏱️ *Inicio:* ${formatearFechaTexto(t.inicio)}\n`;
+                stringCompleto += `⏱️ *Fin:* ${formatearFechaTexto(t.fin)}\n`;
+                stringCompleto += `📍 *Ubicación:* ${t.establecimiento} | ${t.departamento} - ${t.distrito}\n`;
+                stringCompleto += `👥 *Personal:* Piloto: ${t.piloto} | Fiscal: ${t.responsableCliente}\n`;
+                stringCompleto += `🌱 *Parcela:* Lote: ${t.identificacionLote} | Cultivo: ${t.cultivo} (${t.variedad})\n`;
+                stringCompleto += `📋 *Insumos:*\n${obtenerInsumosNumeradosTexto(t.insumos)}\n`;
+                stringCompleto += `📐 *Métricas:* ${t.superficie} Ha | Horas: ${t.horasReales} hs\n`;
+                stringCompleto += `🌤️ *Clima:* T: ${t.tProm}°C | H: ${t.hProm}% | V: ${t.vVel} km/h (${t.vDir})\n`;
+                stringCompleto += `📋 *Estado:* ${t.exito === 'SÍ' ? '✅ TRABAJO TERMINADO' : '❌ SUSPENDIDO: ' + t.motivoFalla}\n`;
+                stringCompleto += `-----------------------------\n`;
+            });
+
+            const urlSegura = "https://api.whatsapp.com/send?text=" + encodeURIComponent(stringCompleto);
+            window.open(urlSegura, '_blank');
+        }
+
+        function renderizarTabla() {
+            const cuerpo = document.getElementById('tabla-cuerpo');
+            if (datosTrabajos.length === 0) {
+                cuerpo.innerHTML = `<tr><td colspan="11" class="p-4 text-center text-gray-400">No hay registros guardados.</td></tr>`;
+                return;
+            }
+
+            cuerpo.innerHTML = datosTrabajos.map((t, idx) => {
+                const pBadges = (t.insumos || "").split(' | ').map((p, i) => {
+                    if(!p.trim()) return '';
+                    return `<span class="block text-[10px] px-1.5 py-0.5 rounded border border-gray-300 bg-gray-50 my-1 font-mono text-gray-800 badge-print"><strong>${i + 1}.</strong> ${p}</span>`;
+                }).join('');
+
+                return `
+                    <tr class="hover:bg-blue-50/50 border-b border-gray-200 align-top">
+                        <td class="p-3 text-center no-print">
+                            <input type="checkbox" class="row-checkbox rounded text-blue-600 h-4 w-4 mt-1" data-index="${idx}" onclick="actualizarBarraSeleccionados()">
+                        </td>
+                        <td class="p-3 font-mono font-bold text-blue-900 whitespace-nowrap">
+                            <span class="text-[9px] text-gray-500">CLIENTE: ${t.ordenCliente || 'N/A'}</span><br>
+                            ${t.serial}<br>
+                            <span class="text-[10px] text-gray-500 font-bold bg-gray-100 px-1.5 py-0.5 rounded mt-1 inline-block">${t.estacion}</span>
+                        </td>
+                        <td class="p-3 font-sans text-[11px] leading-relaxed">
+                            <strong class="text-green-700">INICIO:</strong><br>${formatearFechaTexto(t.inicio)}<br><br>
+                            <strong class="text-red-700">FINAL:</strong><br>${formatearFechaTexto(t.fin)}
+                        </td>
+                        <td class="p-3 leading-relaxed">
+                            <span class="font-bold text-gray-900 block text-sm">${t.establecimiento}</span>
+                            <span class="text-gray-600 block">${t.departamento}</span>
+                            <span class="text-gray-500 block font-semibold">${t.distrito}</span>
+                        </td>
+                        <td class="p-3 leading-relaxed">
+                            <div><span class="text-gray-400 font-bold text-[10px] uppercase">Piloto:</span> ${t.piloto}</div>
+                            <div class="mt-1 pt-1 border-t border-dashed border-gray-200"><span class="text-blue-900 font-bold text-[10px] uppercase">Fiscal:</span> <br>${t.responsableCliente}</div>
+                        </td>
+                        <td class="p-3 leading-relaxed">
+                            <span class="font-bold text-gray-950 text-xs">${t.identificacionLote || "N/A"}</span>
+                        </td>
+                        <td class="p-3 max-w-[260px]">
+                            <div class="mb-1"><span class="font-bold text-gray-900">${t.cultivo}</span></div>
+                            ${pBadges}
+                        </td>
+                        <td class="p-3 font-mono text-[11px] leading-relaxed whitespace-nowrap">
+                            🌡️ ${t.tProm}°C | 💨 ${t.vVel} km/h
+                        </td>
+                        <td class="p-3 leading-relaxed">
+                            <span class="text-base font-black text-blue-950 block">${t.superficie} Ha</span>
+                            <span class="px-2 py-1 rounded text-[10px] font-bold block text-center ${t.exito === 'SÍ' ? 'bg-green-100 text-green-900' : 'bg-red-100 text-red-900'}">
+                                ${t.exito === 'SÍ' ? 'CONFORME' : 'SUSPENDIDO'}
+                            </span>
+                        </td>
+                        <td class="p-3 text-gray-600 font-sans italic text-[11px]">
+                            ${t.observaciones}
+                        </td>
+                        <td class="p-3 text-center no-print">
+                            <div class="flex flex-col gap-1">
+                                <button type="button" onclick="editarRegistro(${idx})" class="text-blue-700 bg-blue-50 border border-blue-300 font-bold px-2 py-1 rounded hover:bg-blue-100 text-[11px]">Editar</button>
+                                <button type="button" onclick="eliminarRegistro(${idx})" class="text-red-600 bg-red-50 border border-red-200 px-2 py-1 rounded hover:bg-red-100 text-[11px]">Eliminar</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            actualizarBarraSeleccionados();
+        }
+
+        function eliminarRegistro(idx) {
+            if (confirm("¿Borrar registro?")) { 
+                datosTrabajos.splice(idx, 1); 
+                localStorage.setItem('historial_agras', JSON.stringify(datosTrabajos)); 
+                renderizarTabla(); 
+            }
+        }
+
+        function exportarHistorial() {
+            if (datosTrabajos.length === 0) return;
+            let csv = "data:text/csv;charset=utf-8,\uFEFFOrdenCliente,Serie,Estacion,Inicio,Fin,Establecimiento,Departamento,Distrito,Coordenadas,Piloto,Ayudante,FiscalCliente,IdentificacionLote,Cultivo,Variedad,Insumos,Superficie(Ha),HorasTrabajadas,TempProm,HumProm,VientoVel,VientoDir,InversionTermica,Exito,MotivoFalla,Observaciones\n";
+            datosTrabajos.forEach(t => {
+                csv += `"${t.ordenCliente || ""}","${t.serial}","${t.estacion}","${t.inicio}","${t.fin}","${t.establecimiento}","${t.departamento}","${t.distrito}","${t.coordenadas}","${t.piloto}","${t.ayudante}","${t.responsableCliente}","${t.identificacionLote || ""}","${t.cultivo}","${t.variedad}","${t.insumos.replace(/"/g, '""')}","${t.superficie}","${t.horasReales}","${t.tProm}","${t.hProm}","${t.vVel}","${t.vDir}","${t.inversion}","${t.exito}","${t.motivoFalla}","${t.observaciones.replace(/"/g, '""')}"\n`;
+            });
+            const link = document.createElement("a"); link.setAttribute("href", encodeURI(csv)); link.setAttribute("download", `Planilla_Integral_Agras.csv`);
+            document.body.appendChild(link); link.click(); document.body.removeChild(link);
+        }
+
+        function exportarSeleccionadosCSV() {
+            const checked = document.querySelectorAll('.row-checkbox:checked');
+            if (checked.length === 0) return;
+            let csv = "data:text/csv;charset=utf-8,\uFEFFOrdenCliente,Serie,Establecimiento,Superficie(Ha),Exito\n";
+            checked.forEach(chk => {
+                const t = datosTrabajos[parseInt(chk.getAttribute('data-index'))];
+                csv += `"${t.ordenCliente || ""}","${t.serial}","${t.establecimiento}","${t.superficie}","${t.exito}"\n`;
+            });
+            const link = document.createElement("a"); link.setAttribute("href", encodeURI(csv)); link.setAttribute("download", `Seleccion_Lotes_Reporte.csv`);
+            document.body.appendChild(link); link.click(); document.body.removeChild(link);
+        }
+
+        function imprimirPDF() { window.print(); }
+
+        // Inicialización
+        agregarInsumo();
+        actualizarSerialVisual();
+        renderizarTabla();
+    </script>
+</body>
+</html>
